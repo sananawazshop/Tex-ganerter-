@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Text Generator with OpenAI</title>
+
+    <!-- CSS Code -->
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f5f7fa;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: #333;
+        }
+
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 90%;
+            max-width: 650px;
+        }
+
+        h1 {
+            color: #1a1a1a;
+            font-weight: 600;
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            padding: 0.75rem;
+            border: 1px solid #dcdcdc;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            resize: vertical;
+            box-sizing: border-box;
+            font-size: 1rem;
+            font-family: inherit;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+        }
+
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 0.85rem 1.75rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: background-color 0.2s ease;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        #result-container {
+            margin-top: 2rem;
+            text-align: left;
+        }
+
+        #generated-text {
+            background-color: #f9f9f9;
+            padding: 1rem;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            white-space: pre-wrap;
+            min-height: 60px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HTML Content -->
+    <div class="container">
+        <h1>AI Text Generator (OpenAI)</h1>
+        <p>Enter a prompt and let the AI generate text for you.</p>
+        <textarea id="prompt-input" placeholder="e.g., Write a short story about a robot who discovers music"></textarea>
+        <button id="generate-btn">Generate Text</button>
+        <div id="result-container">
+            <h2>Generated Text:</h2>
+            <p id="generated-text"></p>
+        </div>
+    </div>
+
+    <!-- Updated JavaScript for OpenAI API -->
+    <script>
+        document.getElementById('generate-btn').addEventListener('click', generateText);
+
+        async function generateText() {
+            const promptInput = document.getElementById('prompt-input').value;
+            const generatedTextElement = document.getElementById('generated-text');
+            
+            // IMPORTANT: Replace with your actual OpenAI API key
+            const apiKey = 'AIzaSyBEV8T0v2QSAfwrZZAyL_iJRtgLcyYhP0A'; 
+            const apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent';
+
+            if (!promptInput) {
+                alert('Please enter a prompt.');
+                return;
+            }
+
+            generatedTextElement.textContent = 'Generating...';
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${apiKey}`
+                    },
+                    body: JSON.stringify({
+                        model: "gpt-3.5-turbo", // You can use other models like "gpt-4" if you have access
+                        messages: [{ role: "user", content: promptInput }],
+                        max_tokens: 150, // You can adjust the length of the response
+                        temperature: 0.7 // Adjust creativity (0.2 is more focused, 1.0 is more creative)
+                    }),
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error.message || 'Failed to fetch from OpenAI API.');
+                }
+
+                const data = await response.json();
+                const generatedText = data.choices[0].message.content.trim();
+                generatedTextElement.textContent = generatedText;
+
+            } catch (error) {
+                console.error('Error:', error);
+                generatedTextElement.textContent = 'An error occurred. Check the console for details. Error: ' + error.message;
+            }
+        }
+    </script>
+
+</body>
+</html>
